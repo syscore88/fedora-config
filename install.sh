@@ -534,7 +534,7 @@ SYSTEM_PKGS=(
     python3-packaging python3-pip pipx 7zip zenity innoextract makeself
     bleachbit timeshift vlc vlc-plugins-extra
     audacity gimp gmic gmic-gimp mixxx kdenlive soundconverter HandBrake-gui
-    telegram-desktop qbittorrent qmmp pkgconf-pkg-config gnome-disk-utility
+    telegram-desktop qbittorrent audacious pkgconf-pkg-config gnome-disk-utility
     wine winetricks gamemode gamescope mangohud
     cmake meson ninja-build python3-tqdm just gcc-c++ clang llvm mesa-libGL-devel
     bluez-tools zsh zsh-syntax-highlighting zsh-autosuggestions
