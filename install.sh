@@ -40,7 +40,6 @@ QUIET_WARNS=0
 PACKAGEKIT_MASKED_UNITS=()
 RUN0_NOPASSWD_FILE="/etc/polkit-1/rules.d/51-run0-nopasswd.rules"
 TEMP_SUDOERS="/etc/sudoers.d/99-temp-installer"
-PROTECTED_CONF="/etc/dnf/protected.d/99-installer-core.conf"
 
 exec 3>&1
 exec >>"$TMP_LOG" 2>&1
@@ -95,8 +94,8 @@ cleanup_on_exit() {
     local do_reboot=0
     [ "$exit_code" -eq 0 ] && [ "${DO_REBOOT:-0}" = "1" ] && do_reboot=1
     if [ "${SUDO_READY:-0}" = "1" ]; then
-        _sudo_n sh -c 'rm -f "$1" "$2" "$3"; systemctl try-restart polkit 2>/dev/null; if [ "$4" = 1 ]; then systemctl reboot; fi' _ \
-            "$RUN0_NOPASSWD_FILE" "$TEMP_SUDOERS" "$PROTECTED_CONF" "$do_reboot"
+        _sudo_n sh -c 'rm -f "$1" "$2"; systemctl try-restart polkit 2>/dev/null; if [ "$3" = 1 ]; then systemctl reboot; fi' _ \
+            "$RUN0_NOPASSWD_FILE" "$TEMP_SUDOERS" "$do_reboot"
     fi
 }
 trap cleanup_on_exit EXIT
@@ -393,19 +392,12 @@ TO_REMOVE=(
     konqueror plasma-browser-integration plasma-vault cosmic-player pragha
     plasma-thunderbolt kontact kmail kontrast plasma-welcome showtime elisa-player
     rhythmbox dragon exaile mpv kwalletmanager5 gnome-music totem juk yelp
-    evolution-bogofilter evolution-spamassassin evolution evolution-ews evolution-data-server
+    evolution-bogofilter evolution-spamassassin evolution evolution-ews
     kaddressbook kdepim-runtime akonadi-server akregator korganizer parole
     epiphany decibels gnome-calendar gnome-clocks gnome-user-docs transmission-qt
     gnome-contacts gnome-maps gnome-weather transmission-gtk
 )
 wait_for_rpm_lock
-
-CORE_PKGS=(plasma-desktop plasma-workspace gnome-shell gnome-session gdm plasma-login-manager NetworkManager sudo cosmic-session systemd)
-sudo mkdir -p /etc/dnf/protected.d
-printf '%s\n' "${CORE_PKGS[@]}" | sudo tee "$PROTECTED_CONF" > /dev/null
-for core in "${CORE_PKGS[@]}"; do
-    pkg_installed "$core" && sudo dnf5 mark install "$core" || true
-done
 
 INSTALLED_PACKAGES=()
 for pkg in "${TO_REMOVE[@]}"; do
@@ -430,8 +422,7 @@ if [ "${#INSTALLED_PACKAGES[@]}" -gt 0 ]; then
         fi
     fi
 fi
-sudo dnf5 autoremove -y || log_quiet "dnf5 autoremove pominięty/nieudany (ochrona pakietów pulpitu)." "dnf5 autoremove skipped/failed (desktop package protection)."
-sudo rm -f "$PROTECTED_CONF"
+sudo dnf5 autoremove -y || true
 
 if pkg_installed plasma-desktop || pkg_installed plasma-workspace; then
     mkdir -p ~/.config
