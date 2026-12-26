@@ -528,7 +528,7 @@ SYSTEM_PKGS=(
     telegram-desktop qbittorrent audacious pkgconf-pkg-config gnome-disk-utility
     wine winetricks gamemode gamescope mangohud
     cmake meson ninja-build python3-tqdm just gcc-c++ clang llvm mesa-libGL-devel
-    bluez-tools zsh zsh-syntax-highlighting zsh-autosuggestions
+    bluez-tools zsh zsh-syntax-highlighting zsh-autosuggestions PackageKit-command-not-found
     @development-tools @c-development gcc make flatpak
     kernel-devel kernel-devel-matched kernel-headers elfutils-libelf-devel
     cdemu-daemon cdemu-client gcdemu
@@ -1089,6 +1089,8 @@ fi
 show_progress 11 $TOTAL_STEPS "$MSG_PHASE_3"
 
 sudo systemctl enable --now fstrim.timer || true
+sudo dnf5 makecache || true
+sudo systemctl enable --now dnf5-makecache.timer 2>/dev/null || sudo systemctl enable --now dnf-makecache.timer || true
 sudo systemctl enable --now bluetooth || true
 echo "options btusb enable_autosuspend=0" | sudo tee /etc/modprobe.d/btusb.conf > /dev/null
 
@@ -1222,6 +1224,13 @@ if command -v zsh &>/dev/null; then
                 echo ""
                 echo "source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
                 echo "source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+            } >> ~/.zshrc
+        fi
+
+        if ! grep -q "profile.d/PackageKit.sh" ~/.zshrc; then
+            {
+                echo ""
+                echo "source /etc/profile.d/PackageKit.sh"
             } >> ~/.zshrc
         fi
     fi
